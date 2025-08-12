@@ -100,12 +100,28 @@ class CourseSearchTool(Tool):
                 header += f" - Lesson {lesson_num}"
             header += "]"
             
-            # Track source for the UI
-            source = course_title
-            if lesson_num is not None:
-                source += f" - Lesson {lesson_num}"
-            sources.append(source)
+            # Get links for sources
+            course_link = self.store.get_course_link(course_title)
+            lesson_link = None
             
+            if lesson_num is not None:
+                lesson_link = self.store.get_lesson_link(course_title, lesson_num)
+            
+            # Create source with link
+            if lesson_link:
+                # If we have a lesson link, use it
+                source_text = f"{course_title} - Lesson {lesson_num}"
+                source = f"[{source_text}]({lesson_link})"
+            elif course_link:
+                # If we only have course link, use it
+                source = f"[{course_title}]({course_link})"
+            else:
+                # Fallback to plain text if no links available
+                source = course_title
+                if lesson_num is not None:
+                    source += f" - Lesson {lesson_num}"
+            
+            sources.append(source)
             formatted.append(f"{header}\n{doc}")
         
         # Store sources for retrieval

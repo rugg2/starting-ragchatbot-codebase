@@ -241,8 +241,66 @@ header h1 {
 }
 
 .sources-content {
-    padding: 0 0.5rem 0.25rem 1.5rem;
+    padding: 0.5rem 0.5rem 0.25rem 1rem;
     color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Individual source items */
+.source-item {
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.source-item:hover {
+    background: rgba(37, 99, 235, 0.12);
+    border-color: rgba(37, 99, 235, 0.3);
+    transform: translateX(2px);
+}
+
+/* Links within sources */
+.sources-content a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    display: block;
+}
+
+.sources-content a:hover {
+    color: #3b82f6;
+    text-decoration: none;
+}
+
+.sources-content a:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+    border-radius: 3px;
+}
+
+/* Add a small icon to indicate external links */
+.source-item::after {
+    content: "↗";
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+}
+
+.source-item:hover::after {
+    opacity: 1;
+    color: var(--primary-color);
 }
 
 /* Markdown formatting styles */
