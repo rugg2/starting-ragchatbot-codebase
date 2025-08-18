@@ -3,7 +3,6 @@ from chromadb.config import Settings
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from models import Course, CourseChunk
-from sentence_transformers import SentenceTransformer
 
 @dataclass
 class SearchResults:
@@ -147,16 +146,18 @@ class VectorStore:
                 "lesson_link": lesson.lesson_link
             })
         
+        metadata = {
+            "title": course.title or "",
+            "instructor": course.instructor or "",
+            "course_link": course.course_link or "",
+            "lessons_json": json.dumps(lessons_metadata),  # Serialize as JSON string
+            "lesson_count": len(course.lessons) if course.lessons else 0
+        }
+        
         self.course_catalog.add(
             documents=[course_text],
-            metadatas=[{
-                "title": course.title,
-                "instructor": course.instructor,
-                "course_link": course.course_link,
-                "lessons_json": json.dumps(lessons_metadata),  # Serialize as JSON string
-                "lesson_count": len(course.lessons)
-            }],
-            ids=[course.title]
+            metadatas=[metadata],
+            ids=[course.title or "unknown"]
         )
     
     def add_course_content(self, chunks: List[CourseChunk]):
@@ -165,13 +166,17 @@ class VectorStore:
             return
         
         documents = [chunk.content for chunk in chunks]
-        metadatas = [{
-            "course_title": chunk.course_title,
-            "lesson_number": chunk.lesson_number,
-            "chunk_index": chunk.chunk_index
-        } for chunk in chunks]
+        metadatas = []
+        for chunk in chunks:
+            metadata = {
+                "course_title": chunk.course_title or "",
+                "lesson_number": chunk.lesson_number if chunk.lesson_number is not None else 0,
+                "chunk_index": chunk.chunk_index if chunk.chunk_index is not None else 0
+            }
+            metadatas.append(metadata)
+        
         # Use title with chunk index for unique IDs
-        ids = [f"{chunk.course_title.replace(' ', '_')}_{chunk.chunk_index}" for chunk in chunks]
+        ids = [f"{(chunk.course_title or 'unknown').replace(' ', '_')}_{chunk.chunk_index or 0}" for chunk in chunks]
         
         self.course_content.add(
             documents=documents,
@@ -264,4 +269,5 @@ class VectorStore:
             return None
         except Exception as e:
             print(f"Error getting lesson link: {e}")
+            return None
     
