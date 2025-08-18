@@ -24,14 +24,12 @@ jobs:
         version: "latest"
     
     - name: Install dependencies
-      run: uv sync
+      run: uv sync --group dev
       
     - name: Run tests
       run: uv run pytest
       
-    - name: Run linting (if available)
+    - name: Run linting
       run: |
-        if uv run which ruff >/dev/null 2>&1; then
-          uv run ruff check .
-        fi
+        uv run ruff check .
       continue-on-error: false
